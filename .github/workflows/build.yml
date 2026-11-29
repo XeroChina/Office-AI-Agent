@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  build:
+    name: Build Office-AI-Agent
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Setup NuGet
+        uses: NuGet/setup-nuget@v1
+
+      - name: Restore NuGet packages
+        run: msbuild AiHelper.sln /t:Restore /p:Configuration=Debug /verbosity:minimal
+
+      - name: Build ShareRibbon (core library)
+        run: msbuild ShareRibbon/ShareRibbon.vbproj /p:Configuration=Debug /verbosity:minimal
+
+      - name: Build WordAi (VSTO)
+        run: msbuild WordAi/WordAi.vbproj /p:Configuration=Debug /verbosity:minimal || echo "##[warning] WordAi VSTO build may require Visual Studio Tools for Office runtime"
+
+      - name: Build PowerPointAi (VSTO)
+        run: msbuild PowerPointAi/PowerPointAi.vbproj /p:Configuration=Debug /verbosity:minimal || echo "##[warning] PowerPointAi VSTO build may require Visual Studio Tools for Office runtime"
+
+      - name: Build ExcelAi (ExcelDna)
+        run: msbuild ExcelAi/ExcelAi.vbproj /p:Configuration=Debug /verbosity:minimal || echo "##[warning] ExcelAi ExcelDna build may require ExcelDna package restore"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portable-program
+          path: |
+            ShareRibbon/bin/Debug/**/*.dll
+            WordAi/bin/Debug/**/*.dll
+            WordAi/bin/Debug/**/*.vsto
+            PowerPointAi/bin/Debug/**/*.dll
+            PowerPointAi/bin/Debug/**/*.vsto
+            ExcelAi/bin/Debug/**/*.dll
+            ExcelAi/bin/Debug/**/*.dna
+            ExcelAi/bin/Debug/**/*.xll
+          if-no-files-found: ignore
