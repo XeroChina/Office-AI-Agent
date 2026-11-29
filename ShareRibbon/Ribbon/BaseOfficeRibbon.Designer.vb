@@ -79,10 +79,8 @@ Partial Class BaseOfficeRibbon
         Me.TabAI.Groups.Add(Me.GroupConfig)     ' 2. 大模型配置
         Me.TabAI.Groups.Add(Me.GroupChat)       ' 3. AI对话
         Me.TabAI.Groups.Add(Me.GroupAIContent)  ' 4. AI内容提效
-        Me.TabAI.Groups.Add(Me.GroupTools)      ' 5. 工具箱
-        Me.TabAI.Groups.Add(Me.GroupMCP)        ' 6. MCP连接
-        Me.TabAI.Groups.Add(Me.GroupAbout)      ' 7. 关于与设置
-        Me.TabAI.Groups.Add(Me.GroupHelp)       ' 8. 帮助与学习
+        Me.TabAI.Groups.Add(Me.GroupTools)      ' 5. 工具箱（宿主自动隐藏不适用按钮）
+        Me.TabAI.Groups.Add(Me.GroupMCP)        ' 6. MCP与设置（合并 MCP+关于+帮助）
 
         Me.TabAI.Label = "AI助手"
         Me.TabAI.Name = "TabAI"
@@ -215,9 +213,12 @@ Partial Class BaseOfficeRibbon
         Me.BatchDataGenButton.ScreenTip = "配置和生成批量数据"
         Me.BatchDataGenButton.SuperTip = "配置字段、列关系并生成数据到工作簿"
 
-        ' ========== Group 6: MCP连接 ==========
+        ' ========== Group 6: MCP与设置（合并原 MCP + 关于 + 帮助） ==========
         Me.GroupMCP.Items.Add(Me.MCPButton)
-        Me.GroupMCP.Label = "MCP连接"
+        Me.GroupMCP.Items.Add(Me.AboutButton)
+        Me.GroupMCP.Items.Add(Me.ClearCacheButton)
+        Me.GroupMCP.Items.Add(Me.StudyButton)
+        Me.GroupMCP.Label = "MCP与设置"
         Me.GroupMCP.Name = "GroupMCP"
 
         Me.MCPButton.Label = "MCP"
@@ -226,12 +227,6 @@ Partial Class BaseOfficeRibbon
         Me.MCPButton.ShowImage = True
         Me.MCPButton.ScreenTip = "MCP服务器配置"
         Me.MCPButton.SuperTip = "配置MCP服务器并作为客户端调用大模型"
-
-        ' ========== Group 7: 关于与设置 ==========
-        Me.GroupAbout.Items.Add(Me.AboutButton)
-        Me.GroupAbout.Items.Add(Me.ClearCacheButton)
-        Me.GroupAbout.Label = "关于与设置"
-        Me.GroupAbout.Name = "GroupAbout"
 
         Me.AboutButton.Label = "关于"
         Me.AboutButton.Name = "AboutButton"
@@ -246,11 +241,6 @@ Partial Class BaseOfficeRibbon
         Me.ClearCacheButton.ShowImage = True
         Me.ClearCacheButton.ScreenTip = "清理配置缓存"
         Me.ClearCacheButton.SuperTip = "清除所有配置和历史记录"
-
-        ' ========== Group 8: 帮助与学习 ==========
-        Me.GroupHelp.Items.Add(Me.StudyButton)
-        Me.GroupHelp.Label = "帮助与学习"
-        Me.GroupHelp.Name = "GroupHelp"
 
         Me.StudyButton.Label = "教学文档"
         Me.StudyButton.Name = "StudyButton"

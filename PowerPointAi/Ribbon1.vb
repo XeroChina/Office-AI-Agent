@@ -29,6 +29,16 @@ Public Class Ribbon1
         Return New ApplicationInfo("PowerPoint", OfficeApplicationType.PowerPoint)
     End Function
 
+    ''' <summary>
+    ''' PowerPoint 宿主定制：隐藏 Excel 专属或 PPT 中为空实现的按钮。
+    ''' </summary>
+    Protected Overrides Sub InitializeHostSpecificRibbon()
+        ' 批量数据生成只在 Excel 有真正实现，PPT 弹 MessageBox 占位 → 隐藏
+        BatchDataGenButton.Visible = False
+        ' 聚光灯在 PPT 中是空实现 → 隐藏
+        SpotlightButton.Visible = False
+    End Sub
+
     Protected Overrides Sub DeepseekButton_Click(sender As Object, e As RibbonControlEventArgs)
         Globals.ThisAddIn.ShowDeepseekTaskPane()
     End Sub

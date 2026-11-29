@@ -31,6 +31,16 @@ Public Class Ribbon1
         Return New ApplicationInfo("Word", OfficeApplicationType.Word)
     End Function
 
+    ''' <summary>
+    ''' Word 宿主定制：隐藏 Excel 专属或 Word 中为空实现的按钮。
+    ''' </summary>
+    Protected Overrides Sub InitializeHostSpecificRibbon()
+        ' 批量数据生成只在 Excel 有真正实现，Word 弹 MessageBox 占位 → 隐藏
+        BatchDataGenButton.Visible = False
+        ' 聚光灯在 Word 中是空实现 → 隐藏
+        SpotlightButton.Visible = False
+    End Sub
+
     Protected Overrides Sub DeepseekButton_Click(sender As Object, e As RibbonControlEventArgs)
         Globals.ThisAddIn.ShowDeepseekTaskPane()
     End Sub

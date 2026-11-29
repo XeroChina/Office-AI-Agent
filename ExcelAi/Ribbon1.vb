@@ -64,6 +64,14 @@ Public Class Ribbon1
         Return New ApplicationInfo("Excel", OfficeApplicationType.Excel)
     End Function
 
+    ''' <summary>
+    ''' Excel 宿主定制：所有按钮都有真实实现，不需要隐藏。
+    ''' 显式重写留空，意图上与 Word/PPT 的隐藏逻辑对称。
+    ''' </summary>
+    Protected Overrides Sub InitializeHostSpecificRibbon()
+        ' Excel 的所有按钮都有真实的 Excel 专属实现（含 BatchDataGen + Spotlight）。
+    End Sub
+
     ' Deepseek按钮点击事件实现
     Protected Overrides Sub DeepseekButton_Click(sender As Object, e As RibbonControlEventArgs)
         Globals.ThisAddIn.ShowDeepseekTaskPane()

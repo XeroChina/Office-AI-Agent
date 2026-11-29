@@ -37,10 +37,22 @@ Public MustInherit Class BaseOfficeRibbon
         ' 保持 OnDemand：首次打开 AI 面板时由 EnsureCoreServicesLoaded/InitializeWebView2 触发。
 
         InitializeBaseRibbon()
+
+        ' 宿主定制：隐藏当前宿主不适用的按钮，避免 Ribbon 上出现空实现或"仅适用 Excel"的占位。
+        ' 子类重写 InitializeHostSpecificRibbon() 来设置 Visible。
+        InitializeHostSpecificRibbon()
     End Sub
 
     Protected Overridable Sub InitializeBaseRibbon()
         ' 基类初始化方法，子类可以重写
+    End Sub
+
+    ''' <summary>
+    ''' 宿主定制入口。默认实现不做任何事；Word/Excel/PowerPoint 子类重写以隐藏不适用按钮。
+    ''' 在 InitializeBaseRibbon() 之后调用。
+    ''' </summary>
+    Protected Overridable Sub InitializeHostSpecificRibbon()
+        ' 默认不做任何事，让基类行为保持原样。
     End Sub
 
     ' 关于我按钮点击事件 - 显示带git链接的对话框
