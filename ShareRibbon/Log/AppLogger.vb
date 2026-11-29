@@ -137,11 +137,7 @@ Public NotInheritable Class AppLogger
     End Sub
 
     Public Shared Function GetLogFilePath() As String
-        Dim folderName = ConfigSettings.OfficeAiAppDataFolder
-        Dim baseDir = IO.Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            folderName,
-            "logs")
+        Dim baseDir = PortablePathResolver.LogDirectory
         Return IO.Path.Combine(baseDir, $"office-ai-{DateTime.Now:yyyyMMdd}.log")
     End Function
 End Class

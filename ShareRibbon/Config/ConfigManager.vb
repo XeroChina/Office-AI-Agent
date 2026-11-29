@@ -5,10 +5,9 @@ Imports ShareRibbon.Security
 Public Class ConfigManager
     Public Shared Property ConfigData As List(Of ConfigItem)
 
-    ' 默认配置文件在当前用户，我的文档下
+    ' 配置文件路径。便携模式下落到 PortablePathResolver.DataDirectory，否则沿用 MyDocuments。
     Private Shared configFileName As String = "office_ai_config.json"
-    Private Shared configFilePath As String = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-        ConfigSettings.OfficeAiAppDataFolder, configFileName)
+    Private Shared configFilePath As String = PortablePathResolver.CombineDataPath(configFileName)
 
     Public Sub LoadConfig()
         ' 初始化配置数据

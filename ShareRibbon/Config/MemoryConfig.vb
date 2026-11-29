@@ -17,10 +17,7 @@ Public Class MemoryConfig
     Private Shared ReadOnly Property ConfigPath As String
         Get
             If String.IsNullOrEmpty(_configPath) Then
-                _configPath = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                    ConfigSettings.OfficeAiAppDataFolder,
-                    "memory_config.json")
+                _configPath = PortablePathResolver.CombineDataPath("memory_config.json")
             End If
             Return _configPath
         End Get

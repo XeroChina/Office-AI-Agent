@@ -64,8 +64,8 @@ Public MustInherit Class BaseDataCapturePane
 
             ' 自定义用户数据目录
             Dim userDataFolder As String = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "MyAppWebView2Cache")
+                PortablePathResolver.WebView2CacheDirectory,
+                "DataCaptureWebView2Cache")
 
             If Not Directory.Exists(userDataFolder) Then
                 Directory.CreateDirectory(userDataFolder)

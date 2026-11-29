@@ -35,9 +35,8 @@ Public MustInherit Class BaseDoubaoChat
         Try
             ' 使用固定的用户数据目录而不是临时目录，以保持会话持久化
             Dim userDataFolder As String = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        ConfigSettings.OfficeAiAppDataFolder,
-        "DoubaoChatWebView2Data")
+                PortablePathResolver.WebView2CacheDirectory,
+                "DoubaoChatWebView2Data")
 
             If Not Directory.Exists(userDataFolder) Then
                 Directory.CreateDirectory(userDataFolder)

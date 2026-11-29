@@ -198,6 +198,7 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Config\SecureConfigIntegration.vb" />
+    <Compile Include="Config\PortablePathResolver.vb" />
     <Compile Include="Config\ConfigManager.vb" />
     <Compile Include="Config\MemoryConfig.vb" />
     <Compile Include="Storage\OfficeAiDatabase.vb" />

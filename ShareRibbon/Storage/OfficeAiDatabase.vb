@@ -18,6 +18,12 @@ Public Class OfficeAiDatabase
     ''' 获取数据库文件路径。调试版使用 OfficeAiAppData-Debug 子目录，与安装版数据分离。
     ''' </summary>
     Public Shared Function GetDatabasePath() As String
+        ' 便携模式：统一落到 PortablePathResolver.DataDirectory（不再区分 Debug 子目录，
+        ' 因为便携本身就是"绿色免安装"的发布形态，用户不需要 Debug 与 Release 隔离）。
+        If PortablePathResolver.IsPortable Then
+            Return PortablePathResolver.CombineDataPath("office_ai.db")
+        End If
+
         Dim folderName As String = ConfigSettings.OfficeAiAppDataFolder
         If IsDebugEnvironment() Then
             folderName = folderName & "-Debug"
@@ -945,6 +951,9 @@ CREATE INDEX IF NOT EXISTS idx_prompt_template_scenario ON prompt_template(scena
     End Sub
 
     Private Shared Function GetLegacySkillsUsageJsonPath() As String
+        If PortablePathResolver.IsPortable Then
+            Return PortablePathResolver.CombineDataPath("skills_usage.json")
+        End If
         Return Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
             ConfigSettings.OfficeAiAppDataFolder,

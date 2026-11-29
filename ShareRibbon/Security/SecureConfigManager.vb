@@ -155,8 +155,7 @@ Namespace Security
         ''' 获取配置文件路径
         ''' </summary>
         Private Shared Function GetConfigFilePath() As String
-            Dim appDataPath As String = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)
-            Dim configDir As String = Path.Combine(appDataPath, "AiHelper")
+            Dim configDir As String = PortablePathResolver.SecureConfigDirectory
 
             If Not Directory.Exists(configDir) Then
                 Directory.CreateDirectory(configDir)

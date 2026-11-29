@@ -511,7 +511,7 @@ Public MustInherit Class BaseChatControl
                 Return
             End If
 
-            Dim userDataFolder As String = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MyAppWebView2Cache")
+            Dim userDataFolder As String = Path.Combine(PortablePathResolver.WebView2CacheDirectory, "ChatWebView2Cache")
             If Not Directory.Exists(userDataFolder) Then
                 Directory.CreateDirectory(userDataFolder)
             End If

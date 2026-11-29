@@ -74,8 +74,7 @@ Public MustInherit Class BaseChat
         Try
             ' 使用固定的用户数据目录而不是临时目录，以保持会话持久化
             Dim userDataFolder As String = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                ConfigSettings.OfficeAiAppDataFolder,
+                PortablePathResolver.WebView2CacheDirectory,
                 GetWebView2DataFolderName())
 
             If Not Directory.Exists(userDataFolder) Then

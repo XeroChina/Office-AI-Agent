@@ -827,8 +827,7 @@ Public Class ConfigApiForm
 
         Try
             Dim userDataFolder As String = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                ConfigSettings.OfficeAiAppDataFolder,
+                PortablePathResolver.WebView2CacheDirectory,
                 "SkillsWebView2Data")
 
             If Not Directory.Exists(userDataFolder) Then

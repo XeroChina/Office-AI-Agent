@@ -8,22 +8,15 @@ Public Class ApplicationInfo
         Me.Type = type
     End Sub
 
-    ' »ñÈ¡ÌáÊ¾´ÊÅäÖÃÎÄ¼şÂ·¾¶
+    ' è·å–æç¤ºè¯é…ç½®æ–‡ä»¶è·¯å¾„
     Public Function GetPromptConfigFilePath() As String
         Dim fileName As String = $"office_ai_prompt_config_{Me.Name.ToLower()}.json"
-        Return System.IO.Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-            ConfigSettings.OfficeAiAppDataFolder,
-            fileName)
+        Return PortablePathResolver.CombineDataPath(fileName)
     End Function
 
     Public Function GetChatSettingsFilePath() As String
-        'Dim fileName As String = $"office_ai_chat_settings_{Me.Name.ToLower()}.json"
         Dim fileName As String = $"office_ai_chat_settings.json"
-        Return System.IO.Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-            ConfigSettings.OfficeAiAppDataFolder,
-            fileName)
+        Return PortablePathResolver.CombineDataPath(fileName)
     End Function
 End Class
 

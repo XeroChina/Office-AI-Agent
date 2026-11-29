@@ -106,3 +106,12 @@ tests/golden/runs/
 .opencode
 nuget.exe
 /c-i3s2
+
+# === 便携化相关 ===
+# portable 标志文件（运行时创建，不入库）
+/portable
+# 用户数据目录（运行时创建，不入库）
+/Data/
+# 便携化构建产物（Program 目录的 README 保留在仓库）
+/Program/*
+!/Program/README.md
