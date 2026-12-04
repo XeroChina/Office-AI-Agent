@@ -21,6 +21,15 @@ jobs:
       - name: Setup NuGet
         uses: NuGet/setup-nuget@v1
 
+      - name: Install VSTO Runtime
+        run: |
+          $installerPath = "$env:TEMP\vstor_redist.exe"
+          Invoke-WebRequest -Uri "https://download.microsoft.com/download/5/d/2/5d24f8f8-efbb-4b63-aa33-3785e3104713/vstor_redist.exe" -OutFile $installerPath
+          $proc = Start-Process -FilePath $installerPath -ArgumentList "/q", "/norestart" -Wait -PassThru
+          if ($proc.ExitCode -ne 0 -and $proc.ExitCode -ne 3010) {
+            throw "vstor_redist.exe exited with code $($proc.ExitCode)"
+          }
+
       - name: Restore NuGet packages
         run: nuget restore AiHelper.sln
 
@@ -31,13 +40,13 @@ jobs:
         run: msbuild ShareRibbon/ShareRibbon.vbproj /p:Configuration=Debug /p:Platform=AnyCPU /verbosity:minimal
 
       - name: Build WordAi (VSTO)
-        run: msbuild WordAi/WordAi.vbproj /p:Configuration=Debug /p:Platform=AnyCPU /verbosity:minimal || echo "##[warning] WordAi VSTO build may require Visual Studio Tools for Office runtime"
+        run: msbuild WordAi/WordAi.vbproj /p:Configuration=Debug /p:Platform=AnyCPU /verbosity:minimal
 
       - name: Build PowerPointAi (VSTO)
-        run: msbuild PowerPointAi/PowerPointAi.vbproj /p:Configuration=Debug /p:Platform=AnyCPU /verbosity:minimal || echo "##[warning] PowerPointAi VSTO build may require Visual Studio Tools for Office runtime"
+        run: msbuild PowerPointAi/PowerPointAi.vbproj /p:Configuration=Debug /p:Platform=AnyCPU /verbosity:minimal
 
       - name: Build ExcelAi (ExcelDna)
-        run: msbuild ExcelAi/ExcelAi.vbproj /p:Configuration=Debug /p:Platform=AnyCPU /verbosity:minimal || echo "##[warning] ExcelAi ExcelDna build may require ExcelDna package restore"
+        run: msbuild ExcelAi/ExcelAi.vbproj /p:Configuration=Debug /p:Platform=AnyCPU /verbosity:minimal
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
