@@ -1,15 +1,19 @@
 @echo off
 REM ============================================================
-REM  Office-AI-Agent 便携版一键注册脚本
+REM  Office-AI-Agent 便携版一键注册脚本 (Word / PowerPoint / Excel)
 REM ------------------------------------------------------------
-REM  用法：把编译后的 Release 产物放入 .\Program\ 目录，
-REM  双击本脚本即可完成注册。
+REM  用法:
+REM    register-office-addin.bat            (交互模式)
+REM    register-office-addin.bat --silent   (命令行静默模式，不暂停)
 REM
-REM  便携目录结构：
+REM  便携目录结构:
 REM    Office-AI-Agent/
-REM    ├── portable                ← 运行时自动创建
-REM    ├── Program/                ← 编译产物（WordAi.vsto 等）
-REM    ├── Data/                   ← 用户数据（运行时自动创建）
+REM    ├── portable                         (自动创建)
+REM    ├── Data/                            (自动创建)
+REM    ├── Program/
+REM    │   ├── WordAi/WordAi.vsto           (或扁平 Program\WordAi.vsto)
+REM    │   ├── PowerPointAi/PowerPointAi.vsto
+REM    │   └── ExcelAi/ExcelAi.vsto
 REM    ├── register-office-addin.bat
 REM    └── unregister-office-addin.bat
 REM ============================================================
@@ -21,6 +25,13 @@ set "ROOT=%~dp0"
 set "PROGRAM_DIR=%ROOT%Program"
 set "DATA_DIR=%ROOT%Data"
 set "PORTABLE_FLAG=%ROOT%portable"
+set "SILENT=0"
+
+for %%A in (%*) do (
+    if /I "%%~A"=="--silent" set "SILENT=1"
+    if /I "%%~A"=="-s" set "SILENT=1"
+    if /I "%%~A"=="/s" set "SILENT=1"
+)
 
 echo ============================================================
 echo   Office-AI-Agent Portable Registration
@@ -30,100 +41,98 @@ echo.
 
 REM ---- Step 1. 创建 portable 标志文件 -----------------------
 if not exist "%PORTABLE_FLAG%" (
-    echo [1/5] Creating portable flag: portable
+    echo [1/4] Creating portable flag: portable
     type nul > "%PORTABLE_FLAG%"
 ) else (
-    echo [1/5] Portable flag already exists.
+    echo [1/4] Portable flag already exists.
 )
 
 REM ---- Step 2. 创建 Data 目录 --------------------------------
 if not exist "%DATA_DIR%" (
-    echo [2/5] Creating Data directory: Data
+    echo [2/4] Creating Data directory: Data
     mkdir "%DATA_DIR%"
 ) else (
-    echo [2/5] Data directory already exists.
+    echo [2/4] Data directory already exists.
 )
 
 REM ---- Step 3. 检查 Program 目录 -----------------------------
 if not exist "%PROGRAM_DIR%" (
     echo [ERROR] Program directory not found: %PROGRAM_DIR%
-    echo         Please place the compiled Release output into .\Program\
-    echo         Expected files:
-    echo           - WordAi.vsto         (Word VSTO Add-in manifest)
-    echo           - PowerPointAi.vsto   (PowerPoint VSTO Add-in manifest)
-    echo           - ExcelAi-AddIn.dna   (ExcelDna Add-in manifest)
-    echo           - ExcelAi-AddIn.xll   (ExcelDna Add-in)
-    echo           - ShareRibbon.dll     (Shared library)
-    pause
+    echo         Please extract the portable package so that .\Program\ exists.
+    if "%SILENT%"=="0" pause
     exit /b 1
 )
 
-echo [3/5] Program directory found.
+echo [3/4] Program directory found: %PROGRAM_DIR%
 
-REM ---- Step 4. 安装 VSTO Add-ins (Word / PowerPoint) ---------
-echo [4/5] Registering VSTO Add-ins ...
-
-set "VSTO_INSTALLER=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\VSTOInstaller.exe"
-set "VSTO_INSTALLER64=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\VSTOInstaller.exe"
-
-if exist "%VSTO_INSTALLER64%" (
-    set "VSTO=%VSTO_INSTALLER64%"
-) else (
-    set "VSTO=%VSTO_INSTALLER%"
+REM ---- 检查 VSTO Runtime 是否已安装 --------------------------
+set "HAS_VSTO=0"
+if exist "%CommonProgramFiles%\Microsoft Shared\VSTO\10.0\VSTOInstaller.exe" set "HAS_VSTO=1"
+if exist "%CommonProgramFiles(x86)%\Microsoft Shared\VSTO\10.0\VSTOInstaller.exe" set "HAS_VSTO=1"
+if "%HAS_VSTO%"=="0" (
+    echo       [WARN] Microsoft Visual Studio Tools for Office Runtime not detected.
+    echo              If Office fails to load the add-in, install vstor_redist.exe first.
 )
 
-if not exist "%VSTO%" (
-    echo       [WARN] VSTOInstaller not found. Skipping VSTO registration.
-    echo              Please install "Microsoft Visual Studio Tools for Office Runtime".
-    goto :step5
-)
+REM ---- Step 4. 写入 HKCU Office & WPS 插件注册表 -------------
+echo [4/4] Registering Office & WPS Add-ins (HKCU, vstolocal) ...
 
-REM WordAi
-if exist "%PROGRAM_DIR%\WordAi.vsto" (
-    echo       Registering WordAi.vsto ...
-    "%VSTO%" /i "%PROGRAM_DIR%\WordAi.vsto"
-    if errorlevel 1 (
-        echo         [WARN] WordAi registration returned non-zero.
-    ) else (
-        echo         [OK] WordAi registered.
-    )
-) else (
-    echo       [SKIP] WordAi.vsto not found.
-)
+set "REG_COUNT=0"
 
-REM PowerPointAi
-if exist "%PROGRAM_DIR%\PowerPointAi.vsto" (
-    echo       Registering PowerPointAi.vsto ...
-    "%VSTO%" /i "%PROGRAM_DIR%\PowerPointAi.vsto"
-    if errorlevel 1 (
-        echo         [WARN] PowerPointAi registration returned non-zero.
-    ) else (
-        echo         [OK] PowerPointAi registered.
-    )
-) else (
-    echo       [SKIP] PowerPointAi.vsto not found.
-)
-
-:step5
-REM ---- Step 5. ExcelDna (Excel) ------------------------------
-echo [5/5] ExcelAi (ExcelDna) registration ...
-
-if exist "%PROGRAM_DIR%\ExcelAi-AddIn.xll" (
-    echo       [INFO] ExcelDna .xll found at:
-    echo              %PROGRAM_DIR%\ExcelAi-AddIn.xll
-    echo       ExcelDna Add-ins do not need VSTO registration.
-    echo       To enable in Excel:
-    echo         File -^> Options -^> Add-ins -^> Go... (COM Add-ins)
-    echo         -^> Browse -^> select the .xll above
-    echo       Or just double-click the .xll to load it in Excel.
-) else (
-    echo       [SKIP] ExcelAi-AddIn.xll not found.
-)
+call :RegisterAddin "Word"       "WordAi"       "WordAi Assistant"       "WPS"
+call :RegisterAddin "PowerPoint" "PowerPointAi" "PowerPointAi Assistant" "WPP"
+call :RegisterAddin "Excel"      "ExcelAi"      "ExcelAi Assistant"      "ET"
 
 echo.
+if "%REG_COUNT%"=="0" (
+    echo [ERROR] No .vsto files found under %PROGRAM_DIR%
+    echo         Expected: Program\WordAi\WordAi.vsto, Program\PowerPointAi\PowerPointAi.vsto, Program\ExcelAi\ExcelAi.vsto
+    if "%SILENT%"=="0" pause
+    exit /b 1
+)
+
 echo ============================================================
-echo   Done! Restart Office applications to load the Add-ins.
+echo   Registered %REG_COUNT% add-in(s) successfully!
+echo   Restart Word / PowerPoint / Excel (or WPS) to take effect.
 echo   To uninstall, run: unregister-office-addin.bat
 echo ============================================================
-pause
-endlocal
+if "%SILENT%"=="0" pause
+exit /b 0
+
+:RegisterAddin
+set "APP_NAME=%~1"
+set "PROJ_NAME=%~2"
+set "DESC=%~3"
+set "WPS_APP=%~4"
+set "VSTO_PATH="
+
+if exist "%PROGRAM_DIR%\%PROJ_NAME%\%PROJ_NAME%.vsto" (
+    set "VSTO_PATH=%PROGRAM_DIR%\%PROJ_NAME%\%PROJ_NAME%.vsto"
+) else if exist "%PROGRAM_DIR%\%PROJ_NAME%.vsto" (
+    set "VSTO_PATH=%PROGRAM_DIR%\%PROJ_NAME%.vsto"
+)
+
+if "%VSTO_PATH%"=="" (
+    echo       [SKIP] %PROJ_NAME%.vsto not found.
+    goto :eof
+)
+
+set "MANIFEST_URI=file:///!VSTO_PATH:\=/!|vstolocal"
+set "REG_KEY=HKCU\Software\Microsoft\Office\%APP_NAME%\Addins\OfficeSO"
+set "WPS_KEY=HKCU\Software\Kingsoft\Office\%WPS_APP%\AddinsWL"
+
+reg add "%REG_KEY%" /v "FriendlyName" /t REG_SZ    /d "%PROJ_NAME%"   /f >nul
+reg add "%REG_KEY%" /v "Description"  /t REG_SZ    /d "%DESC%"        /f >nul
+reg add "%REG_KEY%" /v "LoadBehavior" /t REG_DWORD /d 3               /f >nul
+reg add "%REG_KEY%" /v "Manifest"     /t REG_SZ    /d "!MANIFEST_URI!" /f >nul
+if errorlevel 1 (
+    echo       [FAIL] Failed to write registry for %PROJ_NAME%.
+    goto :eof
+)
+
+REM WPS Office whitelist
+reg add "%WPS_KEY%" /v "OfficeSO" /t REG_SZ /d "" /f >nul 2>&1
+
+set /a REG_COUNT+=1
+echo       [OK] %APP_NAME% -^> !MANIFEST_URI!
+goto :eof

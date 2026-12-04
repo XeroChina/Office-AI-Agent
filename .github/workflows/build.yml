@@ -48,18 +48,23 @@ jobs:
       - name: Build ExcelAi (ExcelDna)
         run: msbuild ExcelAi/ExcelAi.vbproj /p:Configuration=Debug /p:Platform=AnyCPU /verbosity:minimal
 
+      - name: Stage portable package
+        run: |
+          $dist = "dist"
+          if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
+          foreach ($proj in @("WordAi", "PowerPointAi", "ExcelAi")) {
+            $src = Join-Path $proj "bin\Debug"
+            $dst = Join-Path $dist "Program\$proj"
+            New-Item -ItemType Directory -Path $dst -Force | Out-Null
+            Copy-Item -Path "$src\*" -Destination $dst -Recurse -Force -Exclude "*.pdb"
+          }
+          Copy-Item -Path "register-office-addin.bat" -Destination $dist -Force
+          Copy-Item -Path "unregister-office-addin.bat" -Destination $dist -Force
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
-        if: always()
+        if: success()
         with:
           name: portable-program
-          path: |
-            ShareRibbon/bin/Debug/**/*.dll
-            WordAi/bin/Debug/**/*.dll
-            WordAi/bin/Debug/**/*.vsto
-            PowerPointAi/bin/Debug/**/*.dll
-            PowerPointAi/bin/Debug/**/*.vsto
-            ExcelAi/bin/Debug/**/*.dll
-            ExcelAi/bin/Debug/**/*.dna
-            ExcelAi/bin/Debug/**/*.xll
-          if-no-files-found: ignore
+          path: dist/
+          if-no-files-found: error
