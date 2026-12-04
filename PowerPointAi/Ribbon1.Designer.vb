@@ -75,7 +75,6 @@ Partial Class Ribbon1
         Me.ContinuationButton.Image = ShareRibbon.SharedResources.Aiwrite
 
         Me.TranslateButton.Image = ShareRibbon.SharedResources.Translate
-        Me.StudyButton.Image = ShareRibbon.SharedResources.Help
         Me.ProofreadButton.Visible = False
         Me.ReformatButton.Visible = False
         Me.DataAnalysisButton.Visible = False

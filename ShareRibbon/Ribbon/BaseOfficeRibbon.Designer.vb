@@ -60,9 +60,8 @@ Partial Class BaseOfficeRibbon
         Me.AboutButton = Me.Factory.CreateRibbonButton
         Me.ClearCacheButton = Me.Factory.CreateRibbonButton
 
-        ' Group 7: 帮助与学习
+        ' Group 7: 帮助与学习（已移除教学文档按钮）
         Me.GroupHelp = Me.Factory.CreateRibbonGroup
-        Me.StudyButton = Me.Factory.CreateRibbonButton
 
         ' Group: 工具箱 (Excel专用)
         Me.GroupTools = Me.Factory.CreateRibbonGroup
@@ -128,6 +127,7 @@ Partial Class BaseOfficeRibbon
         ' ========== Group 3: AI对话 ==========
         Me.GroupChat.Items.Add(Me.ChatButton)
         Me.GroupChat.Items.Add(Me.TranslateButton)
+        Me.GroupChat.Items.Add(Me.DataAnalysisButton)
         Me.GroupChat.Label = "AI对话"
         Me.GroupChat.Name = "GroupChat"
 
@@ -144,6 +144,13 @@ Partial Class BaseOfficeRibbon
         Me.TranslateButton.ShowImage = True
         Me.TranslateButton.ScreenTip = "一键翻译文档内容"
         Me.TranslateButton.SuperTip = "支持全文翻译、选区翻译、沉浸式翻译等多种模式"
+
+        Me.DataAnalysisButton.Label = "数据分析"
+        Me.DataAnalysisButton.Name = "DataAnalysisButton"
+        Me.DataAnalysisButton.ControlSize = Microsoft.Office.Core.RibbonControlSize.RibbonControlSizeLarge
+        Me.DataAnalysisButton.ShowImage = True
+        Me.DataAnalysisButton.ScreenTip = "智能数据分析"
+        Me.DataAnalysisButton.SuperTip = "AI辅助分析Excel数据"
 
         ' ========== Group 4: AI内容提效 ==========
         Me.GroupAIContent.Items.Add(Me.ContinuationButton)
@@ -184,18 +191,11 @@ Partial Class BaseOfficeRibbon
 
 
         ' ========== Group 5: 工具箱 (Excel专用) ==========
-        Me.GroupTools.Items.Add(Me.DataAnalysisButton)
         Me.GroupTools.Items.Add(Me.WebCaptureButton)
         Me.GroupTools.Items.Add(Me.SpotlightButton)
         Me.GroupTools.Items.Add(Me.BatchDataGenButton)
         Me.GroupTools.Label = "工具箱"
         Me.GroupTools.Name = "GroupTools"
-
-        Me.DataAnalysisButton.Label = "数据分析"
-        Me.DataAnalysisButton.Name = "DataAnalysisButton"
-        Me.DataAnalysisButton.ShowImage = True
-        Me.DataAnalysisButton.ScreenTip = "智能数据分析"
-        Me.DataAnalysisButton.SuperTip = "AI辅助分析Excel数据"
 
         Me.WebCaptureButton.Label = "抓取网页"
         Me.WebCaptureButton.Name = "WebCaptureButton"
@@ -213,11 +213,10 @@ Partial Class BaseOfficeRibbon
         Me.BatchDataGenButton.ScreenTip = "配置和生成批量数据"
         Me.BatchDataGenButton.SuperTip = "配置字段、列关系并生成数据到工作簿"
 
-        ' ========== Group 6: MCP与设置（合并原 MCP + 关于 + 帮助） ==========
+        ' ========== Group 6: MCP与设置（合并原 MCP + 关于 + 清理缓存） ==========
         Me.GroupMCP.Items.Add(Me.MCPButton)
         Me.GroupMCP.Items.Add(Me.AboutButton)
         Me.GroupMCP.Items.Add(Me.ClearCacheButton)
-        Me.GroupMCP.Items.Add(Me.StudyButton)
         Me.GroupMCP.Label = "MCP与设置"
         Me.GroupMCP.Name = "GroupMCP"
 
@@ -241,13 +240,6 @@ Partial Class BaseOfficeRibbon
         Me.ClearCacheButton.ShowImage = True
         Me.ClearCacheButton.ScreenTip = "清理配置缓存"
         Me.ClearCacheButton.SuperTip = "清除所有配置和历史记录"
-
-        Me.StudyButton.Label = "教学文档"
-        Me.StudyButton.Name = "StudyButton"
-        Me.StudyButton.ControlSize = Microsoft.Office.Core.RibbonControlSize.RibbonControlSizeRegular
-        Me.StudyButton.ShowImage = True
-        Me.StudyButton.ScreenTip = "查看教学文档"
-        Me.StudyButton.SuperTip = "打开在线教学文档，了解所有功能的使用方法"
 
         ' BaseOfficeRibbon
         Me.Name = "BaseOfficeRibbon"
@@ -301,5 +293,4 @@ Partial Class BaseOfficeRibbon
 
     ' Group 8: 帮助与学习
     Protected WithEvents GroupHelp As Microsoft.Office.Tools.Ribbon.RibbonGroup
-    Protected WithEvents StudyButton As Microsoft.Office.Tools.Ribbon.RibbonButton
 End Class

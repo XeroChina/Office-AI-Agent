@@ -160,29 +160,6 @@ Public MustInherit Class BaseOfficeRibbon
         End Using
     End Sub
 
-    ' 教学文档按钮点击事件 - 根据应用类型跳转不同URL
-    Private Sub StudyButton_Click(sender As Object, e As RibbonControlEventArgs) Handles StudyButton.Click
-        Dim appInfo = GetApplication()
-        Dim url As String = "https://www.officeso.cn/study/"
-
-        Select Case appInfo.Type
-            Case OfficeApplicationType.Word
-                url &= "word"
-            Case OfficeApplicationType.Excel
-                url &= "excel"
-            Case OfficeApplicationType.PowerPoint
-                url &= "ppt"
-            Case Else
-                url &= "word"
-        End Select
-
-        Try
-            System.Diagnostics.Process.Start(url)
-        Catch ex As Exception
-            MessageBox.Show("无法打开教学文档链接: " & ex.Message, "错误", MessageBoxButtons.OK, MessageBoxIcon.Error)
-        End Try
-    End Sub
-
 
     ' AI聊天实现
     Protected MustOverride Sub ChatButton_Click(sender As Object, e As RibbonControlEventArgs) Handles ChatButton.Click

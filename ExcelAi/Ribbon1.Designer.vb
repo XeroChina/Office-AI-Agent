@@ -76,7 +76,6 @@ Partial Class Ribbon1
         ' Excel 暂未实现网页爬取面板，先隐藏（避免点击触发与功能不匹配的行为）
         Me.WebCaptureButton.Visible = False
         Me.TranslateButton.Image = ShareRibbon.SharedResources.Translate
-        Me.StudyButton.Image = ShareRibbon.SharedResources.Help
     End Sub
 
 End Class
