@@ -230,21 +230,21 @@ Partial Class BaseOfficeRibbon
 
         Me.AboutButton.Label = "关于"
         Me.AboutButton.Name = "AboutButton"
-        Me.AboutButton.ControlSize = Microsoft.Office.Core.RibbonControlSize.RibbonControlSizeLarge
+        Me.AboutButton.ControlSize = Microsoft.Office.Core.RibbonControlSize.RibbonControlSizeRegular
         Me.AboutButton.ShowImage = True
         Me.AboutButton.ScreenTip = "关于本插件"
         Me.AboutButton.SuperTip = "查看插件信息和开源地址"
 
         Me.ClearCacheButton.Label = "清理缓存"
         Me.ClearCacheButton.Name = "ClearCacheButton"
-        Me.ClearCacheButton.ControlSize = Microsoft.Office.Core.RibbonControlSize.RibbonControlSizeLarge
+        Me.ClearCacheButton.ControlSize = Microsoft.Office.Core.RibbonControlSize.RibbonControlSizeRegular
         Me.ClearCacheButton.ShowImage = True
         Me.ClearCacheButton.ScreenTip = "清理配置缓存"
         Me.ClearCacheButton.SuperTip = "清除所有配置和历史记录"
 
         Me.StudyButton.Label = "教学文档"
         Me.StudyButton.Name = "StudyButton"
-        Me.StudyButton.ControlSize = Microsoft.Office.Core.RibbonControlSize.RibbonControlSizeLarge
+        Me.StudyButton.ControlSize = Microsoft.Office.Core.RibbonControlSize.RibbonControlSizeRegular
         Me.StudyButton.ShowImage = True
         Me.StudyButton.ScreenTip = "查看教学文档"
         Me.StudyButton.SuperTip = "打开在线教学文档，了解所有功能的使用方法"

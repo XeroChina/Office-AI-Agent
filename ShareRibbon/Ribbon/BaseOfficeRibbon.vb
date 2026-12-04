@@ -41,6 +41,44 @@ Public MustInherit Class BaseOfficeRibbon
         ' 宿主定制：隐藏当前宿主不适用的按钮，避免 Ribbon 上出现空实现或"仅适用 Excel"的占位。
         ' 子类重写 InitializeHostSpecificRibbon() 来设置 Visible。
         InitializeHostSpecificRibbon()
+
+        ' 强制所有大图标按钮标签单行显示，避免 Office 在中文字符或空格处自动折成两行。
+        ApplySingleLineLargeButtonLabels()
+    End Sub
+
+    ''' <summary>
+    ''' 防止 Office Ribbon 对大图标按钮标签自动折成两行：
+    ''' 用不换行空格 (U+00A0) 替换普通空格，并在相邻字符间插入零宽连接符 Word Joiner (U+2060)。
+    ''' </summary>
+    Private Shared Function PreventRibbonLabelWrap(label As String) As String
+        If String.IsNullOrEmpty(label) OrElse label.Length <= 1 Then
+            Return label
+        End If
+        Dim wj As Char = ChrW(&H2060)
+        If label.IndexOf(wj) >= 0 Then
+            Return label
+        End If
+        Dim normalized As String = label.Replace(" "c, ChrW(&HA0))
+        Dim sb As New StringBuilder(normalized.Length * 2)
+        For i As Integer = 0 To normalized.Length - 1
+            If i > 0 Then
+                sb.Append(wj)
+            End If
+            sb.Append(normalized(i))
+        Next
+        Return sb.ToString()
+    End Function
+
+    Private Sub ApplySingleLineLargeButtonLabels()
+        If Me.TabAI Is Nothing Then Return
+        For Each grp As RibbonGroup In Me.TabAI.Groups
+            For Each item As RibbonControl In grp.Items
+                Dim btn As RibbonButton = TryCast(item, RibbonButton)
+                If btn IsNot Nothing AndAlso btn.ControlSize = Microsoft.Office.Core.RibbonControlSize.RibbonControlSizeLarge Then
+                    btn.Label = PreventRibbonLabelWrap(btn.Label)
+                End If
+            Next
+        Next
     End Sub
 
     Protected Overridable Sub InitializeBaseRibbon()
