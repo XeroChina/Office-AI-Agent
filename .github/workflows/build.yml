@@ -25,7 +25,7 @@ jobs:
         run: nuget restore AiHelper.sln
 
       - name: Ensure temporary VSTO dev keys
-        run: powershell -File .\scripts\ensure-vsto-temp-keys.ps1
+        run: pwsh -File .\scripts\ensure-vsto-temp-keys.ps1
 
       - name: Build ShareRibbon (core library)
         run: msbuild ShareRibbon/ShareRibbon.vbproj /p:Configuration=Debug /p:Platform=AnyCPU /verbosity:minimal
