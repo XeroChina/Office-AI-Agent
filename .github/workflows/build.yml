@@ -22,19 +22,22 @@ jobs:
         uses: NuGet/setup-nuget@v1
 
       - name: Restore NuGet packages
-        run: msbuild AiHelper.sln /t:Restore /p:Configuration=Debug /verbosity:minimal
+        run: nuget restore AiHelper.sln
+
+      - name: Ensure temporary VSTO dev keys
+        run: powershell -File .\scripts\ensure-vsto-temp-keys.ps1
 
       - name: Build ShareRibbon (core library)
-        run: msbuild ShareRibbon/ShareRibbon.vbproj /p:Configuration=Debug /verbosity:minimal
+        run: msbuild ShareRibbon/ShareRibbon.vbproj /p:Configuration=Debug /p:Platform=AnyCPU /verbosity:minimal
 
       - name: Build WordAi (VSTO)
-        run: msbuild WordAi/WordAi.vbproj /p:Configuration=Debug /verbosity:minimal || echo "##[warning] WordAi VSTO build may require Visual Studio Tools for Office runtime"
+        run: msbuild WordAi/WordAi.vbproj /p:Configuration=Debug /p:Platform=AnyCPU /verbosity:minimal || echo "##[warning] WordAi VSTO build may require Visual Studio Tools for Office runtime"
 
       - name: Build PowerPointAi (VSTO)
-        run: msbuild PowerPointAi/PowerPointAi.vbproj /p:Configuration=Debug /verbosity:minimal || echo "##[warning] PowerPointAi VSTO build may require Visual Studio Tools for Office runtime"
+        run: msbuild PowerPointAi/PowerPointAi.vbproj /p:Configuration=Debug /p:Platform=AnyCPU /verbosity:minimal || echo "##[warning] PowerPointAi VSTO build may require Visual Studio Tools for Office runtime"
 
       - name: Build ExcelAi (ExcelDna)
-        run: msbuild ExcelAi/ExcelAi.vbproj /p:Configuration=Debug /verbosity:minimal || echo "##[warning] ExcelAi ExcelDna build may require ExcelDna package restore"
+        run: msbuild ExcelAi/ExcelAi.vbproj /p:Configuration=Debug /p:Platform=AnyCPU /verbosity:minimal || echo "##[warning] ExcelAi ExcelDna build may require ExcelDna package restore"
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
